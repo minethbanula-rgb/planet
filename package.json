@@ -1,0 +1,48 @@
+{
+  "name": "planet",
+  "productName": "Planet",
+  "version": "1.7.0",
+  "description": "Planet, a local project planner",
+  "author": "Mineth Banula",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --win --x64 --dir",
+    "dist": "npm run pack && makensis build/installer.nsi"
+  },
+  "devDependencies": {
+    "electron": "45.8.1",
+    "electron-builder": "^26.0.12",
+    "resedit": "^2.0.3"
+  },
+  "build": {
+    "appId": "Mineth.Planet",
+    "productName": "Planet",
+    "copyright": "© 2026 Mineth Banula",
+    "directories": { "output": "dist" },
+    "files": ["main.cjs", "index.html", "app.js", "mobile.css", "planet.svg", "planet.ico", "0.png", "1.png", "2.png", "3.png", "4.png", "package.json"],
+    "asar": true,
+    "compression": "maximum",
+    "electronLanguages": ["en-US", "en-GB"],
+    "afterPack": "./build/after-pack.cjs",
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "planet.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Planet",
+      "uninstallDisplayName": "Planet",
+      "installerIcon": "planet.ico",
+      "uninstallerIcon": "planet.ico",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Planet-Setup-${version}.exe"
+    }
+  }
+}
