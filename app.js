@@ -3,16 +3,40 @@ const $=s=>document.querySelector(s),dlg=$('dialog'),D=86400000,localDay=(d=new 
 let today=localDay()
 let projects=['Portfolio','Chakra','BHANU','Mineth Archive','Fitness','Schema 360','Avaroniq'].map((name,i)=>({name,icon:i%5,type:i?'Long-term':'One-time',state:i>4?1:0,sleep:today,last:today-[0,3,12,8,1,24,33][i],ms:[['Sketch','Design','Test','Launch'],['Brief','Pitch'],['Demo','Mix','Master','Release'],['Shoot','Edit'],['Start','3 km','4 km','5 km'],[],[]][i].map((name,j)=>{let a=today+[[-3,0,4,7],[-5,2],[-4,-1,3,7],[-2,4],[-5,-2,2,6]][i][j];return{name,a,b:a+(i===1||i===3?2:1),done:j===0&&[0,1,4].includes(i),tasks:[{text:[['Choose case studies','Finish Yathra page','Check mobile layout','Publish site'],['Define the offer','Send client proposal'],['Record vocals','Mix the intro','Check final levels','Upload track'],['Photograph shop signs','Select five frames'],['Evening walk','Run along the lake','Run 4 km','Run 5 km']][i][j],date:a,done:j===0&&[0,1,4].includes(i)}]}})})),solo=[],page=0,mode=0,statusFilter=0,focusDay=today,start=today-(innerWidth<740?1:5),w=60,timer
 
-let blocked=false
+let blocked=false,upgraded=false
+const backupId='upgrade-1.9.1'
+function readData(raw){
+ const data=JSON.parse(raw)
+ if(!Array.isArray(data.projects)||!data.projects.every(p=>p&&typeof p.name==='string'&&['Long-term','One-time'].includes(p.type)&&Array.isArray(p.ms)&&p.ms.every(m=>m&&typeof m.name==='string'&&Number.isInteger(m.a)&&Number.isInteger(m.b)&&(!m.tasks||Array.isArray(m.tasks)&&m.tasks.every(t=>t&&typeof t.text==='string'&&Number.isInteger(t.date)))))||!Array.isArray(data.solo??[]))throw Error('Invalid save')
+ return data
+}
+function restoreSnapshot(reason){
+ const raw=window.planetBackup.load(reason)
+ if(!raw)return alert('No backup is available for this version.')
+ try{
+  const old=readData(raw)
+  const live=localStorage.getItem(key)
+  if(!confirm('Restore '+old.projects.length+' projects from this backup? '+(blocked?'This will replace the unreadable save.':'Your current projects will be saved as an undo copy.')))return
+  if(live&&!blocked&&!window.planetBackup.save(live,'undo'))throw Error()
+  localStorage.setItem(key,raw)
+  location.reload()
+ }catch{alert('Restore stopped. Your current projects have been kept.')}
+}
 try{
  const raw=localStorage.getItem(key)
  if(raw){
-  const data=JSON.parse(raw)
-  if(!Array.isArray(data.projects)||!data.projects.every(p=>Array.isArray(p.ms)))throw Error()
-  if(data.version!==18&&!localStorage.getItem(key+'.before18'))localStorage.setItem(key+'.before18',raw)
+  const data=readData(raw)
+  if(window.planetBackup&&data.savedBy!=="1.9.1"){
+   const existing=window.planetBackup.load(backupId)
+   if(existing===false)throw Error()
+   if(existing===null){
+    if(!window.planetBackup.save(raw,backupId))throw Error()
+    upgraded=true
+   }
+  }else if(data.version!==18&&!localStorage.getItem(key+'.before18'))localStorage.setItem(key+'.before18',raw)
   projects=data.projects;solo=data.solo||[]
- }
-}catch{blocked=true}
+ }else if(window.planetBackup&&window.planetBackup.load(backupId)!==null)throw Error()
+}catch{blocked=true;projects=[];solo=[]}
 for(const p of projects){
  p.ms=p.ms.flatMap(({tasks=[],...m})=>[m,...tasks.map(t=>({name:t.text,a:t.date,b:t.date,done:t.done}))])
 }
@@ -21,10 +45,10 @@ projects[-1]={name:'Personal',ms:solo,state:0,theme:5,last:null}
 function persist(){
  try{
   if(blocked)throw Error()
-  localStorage.setItem(key,JSON.stringify({version:18,projects,solo}))
+  localStorage.setItem(key,JSON.stringify({version:18,savedBy:"1.9.1",projects,solo}))
   document.getElementById('storageWarning')?.remove()
  }catch{
-  if(!document.getElementById('storageWarning'))document.body.insertAdjacentHTML('afterbegin','<div id="storageWarning" role="alert">Unable to save. Keep Planet open and check local storage before making more changes.</div>')
+  if(!document.getElementById('storageWarning'))document.body.insertAdjacentHTML('afterbegin','<div id="storageWarning" role="alert">Saving paused. Check storage permissions or use About to restore your backup.</div>')
  }
 }
 projects.forEach((_,i)=>arrange(i));arrange(-1)
@@ -389,6 +413,11 @@ function daily(n){
 
 
 
+if(upgraded&&!blocked&&!$('#storageWarning')){
+ const notice=$('#notice')
+ notice.textContent='Planet updated · '+projects.length+' projects loaded · Backup saved'
+ notice.hidden=false;timer=setTimeout(()=>notice.hidden=true,6000)
+}
 let rt;window.onresize=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(page===2&&mode)render();else if(page===2)fitMonth()},160)}
 render()
 
@@ -405,11 +434,13 @@ function aboutPlanet(){
  <div class="aboutPlanet">
    <img src="planet.svg" alt="" width="84" height="84">
    <h3>Planet</h3>
-   <div class="previewTag">Developer Preview · 1.9.0</div>
+   <div class="previewTag">Developer Preview · 1.9.1</div>
    <p>I built Planet to keep my work, creative projects and personal goals moving, one task at a time.</p>
    <strong>Made by Mineth Banula</strong>
    <div class="previewInfo">This is an early build. If anything feels confusing or breaks, please DM me with what you tried and what happened.</div>
    <small>Projects are saved locally on this device.</small>
+   ${window.planetBackup?.load(backupId)?'<p><button type=button onclick="restoreSnapshot(backupId)">Restore pre-update backup</button></p>':''}
+   ${window.planetBackup?.load('undo')?'<button type=button onclick="restoreSnapshot(&quot;undo&quot;)">Undo last restore</button>':''}
  </div>`)
  dlg.setAttribute('aria-label','About Planet')
  dlg.addEventListener('close',()=>dlg.removeAttribute('aria-label'),{once:true})

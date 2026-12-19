@@ -1,7 +1,7 @@
 {
   "name": "planet",
   "productName": "Planet",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "description": "Planet, a local project planner",
   "author": "Mineth Banula",
   "main": "main.cjs",
@@ -21,7 +21,7 @@
     "productName": "Planet",
     "copyright": "© 2026 Mineth Banula",
     "directories": { "output": "dist" },
-    "files": ["main.cjs", "index.html", "app.js", "mobile.css", "planet.svg", "planet.ico", "0.png", "1.png", "2.png", "3.png", "4.png", "package.json"],
+    "files": ["main.cjs", "preload.cjs", "snapshots.cjs", "index.html", "app.js", "mobile.css", "planet.svg", "planet.ico", "0.png", "1.png", "2.png", "3.png", "4.png", "package.json"],
     "asar": true,
     "compression": "maximum",
     "electronLanguages": ["en-US", "en-GB"],
