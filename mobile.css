@@ -145,3 +145,125 @@ h1{font-size:clamp(36px,3.6vw,50px)}
  box-shadow:inset 0 -3px #009451,inset 0 -4px #ffffffbf!important
 }
 [data-m][data-late=yes]{box-shadow:inset 0 0 0 2px #d83835!important}
+
+.aboutPlanet{text-align:center;letter-spacing:-.025em;line-height:1.42}
+.aboutPlanet img{display:block;margin:18px auto 8px}
+.aboutPlanet h3{font-size:42px;line-height:1.1;letter-spacing:-.065em;font-weight:500;margin:0 0 14px}
+.aboutPlanet .previewTag{background:#e5edf7;color:#354e77;display:inline-block;padding:6px 14px;border-radius:30px;font-size:14px}
+.aboutPlanet p{margin:24px auto 12px;max-width:315px}
+.aboutPlanet strong{font-weight:600}
+.aboutPlanet .previewInfo{margin:24px auto 12px;padding:20px 3px 0;border-top:1px solid #ddd;color:#4a5056;font-size:15px}
+.aboutPlanet small{display:block;font-size:13px;color:#626870}
+@media(max-width:420px){header nav{gap:0}header nav button{padding-inline:9px}}
+.monthGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.dateCell{min-height:95px;padding:4px;border-top:1px solid #e2e5e8;border-radius:6px}
+.dateCell.selected{background:#f2f6fb}
+.dateCell:hover .quickday{opacity:1}
+.quickday{float:right}
+.taskChip{position:relative;display:flex;min-width:0;align-items:center;gap:6px;padding:5px 7px;border-radius:8px;margin:4px 0;font-size:13px;color:#18212c;touch-action:none;user-select:none}
+.taskChip .round{flex:none;width:16px;height:16px;margin:0;background-color:white}
+.taskChip .round:checked{background-color:#284036}
+.taskChip button{border-radius:4px;min-width:0;flex:1;text-align:left;cursor:grab;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 0}
+.taskChip button:hover{background:transparent}
+.taskChip small{display:block;color:inherit;font-size:11px;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis}
+.focuslist{gap:6px}
+.focuslist .taskChip{max-width:195px;flex:1 1 120px}
+.ghost{position:fixed;width:155px;pointer-events:none;z-index:999;box-shadow:0 5px 20px #0002;transform:rotate(-3deg)}
+.lift{opacity:.34}
+.drop{outline:2px solid #496088;background:#eef4fa}
+.before{border-top:3px solid #496088}.after{border-bottom:3px solid #496088}
+.noteText{min-width:0}.note .options{letter-spacing:0;white-space:nowrap;color:#525b69}
+dialog input[type=checkbox]{width:16px;display:inline;vertical-align:middle}
+#storageWarning{position:sticky;top:0;z-index:99;text-align:center;background:#9d2828;color:white;padding:12px}
+@media(max-width:740px){.dateCell{padding:1px}.monthGrid{gap:2px}.dateCell .taskChip{padding:4px 1px;text-align:center}.dateCell .taskChip input{display:none}.dateCell .taskChip button{text-align:center;font-size:11px}.dateCell .taskChip small{font-size:10px}.dateCell .taskChip.checked{padding-bottom:6px}}
+.reorder{outline:2px dashed #496088;outline-offset:3px}
+.world{display:block;width:24px;height:24px;pointer-events:none}
+.headerActions{gap:12px}.theme{padding:8px}.theme svg{width:21px;height:21px}
+.globe{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:color-mix(in srgb,var(--paint) 19%,white);color:color-mix(in srgb,var(--paint) 78%,black);flex:none}
+.cover{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;cursor:grab}
+.cover .globe{grid-row:1/3}.cover strong{margin-top:2px;font-size:23px}
+.project .globe{width:29px;height:29px;border-radius:9px;margin-right:8px}
+.project .world{width:19px;height:19px}.timeline .project{display:flex;cursor:grab}
+fieldset.choices{margin:14px 0;border:none;padding:0;display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.choices legend{margin:0 0 7px;font-size:14px}
+.choices label{display:grid;place-items:center;cursor:pointer;position:relative;margin:0;padding:4px 0;border-radius:8px;min-width:0}
+.choices input{width:100%;height:100%;position:absolute;inset:0;margin:0;opacity:0;cursor:pointer;padding:0}
+.choices label:hover{background:#80808026}
+.choices label:has(:checked){box-shadow:inset 0 0 0 1.8px currentColor}
+.choices label:focus-within{outline:2px solid #6ca3c8}
+.hues span{display:block;width:21px;height:21px;border-radius:50%}
+.caltools{align-items:center;justify-content:space-between;font-size:13px;color:#656974}
+.caltools button{padding:6px 14px}
+main.fits{margin:0 auto;padding:clamp(12px,2.8vh,36px) 0;height:100dvh;width:min(92%,1500px);display:flex;flex-direction:column}
+.fits .bar{margin:clamp(8px,1.9vh,22px) 0}
+.fits h1{font-size:clamp(32px,5vh,49px)}
+.fits section,.fits .calwrap{display:flex;flex-direction:column;flex:1;min-height:0}
+.fits .monthGrid{flex:1;min-height:0;grid-template-rows:repeat(var(--weeks),minmax(0,1fr))}
+.fits .focusbar{min-height:0;padding:8px 14px;gap:14px;flex-wrap:nowrap}
+.fits .focuslist{flex:1;order:initial;flex-wrap:nowrap;min-width:0;align-items:center}
+.fits .focuslist .taskChip{margin:0}
+.fits .caltools{margin:5px 0}
+.fits .dateCell{min-height:0;min-width:0;border-top:1px solid #dde0e4;padding:2px 3px}
+.fits .dateCell:nth-child(7n),.fits .dateCell:nth-child(7n - 1){background-color:#8080800a}
+.fits .dateCell.selected{background-color:#758dc01a}
+.fits .number,.fits .quickday{height:25px;width:25px;font-size:14px}
+.icons .tokens{display:flex;gap:3px;flex-wrap:wrap;margin-top:1px}
+.icons .taskChip,.extra{margin:0;padding:0;width:30px;height:28px;border-radius:7px}
+.icons .taskChip input{display:none}
+.icons .taskChip button{display:grid;place-items:center;line-height:1;height:100%;padding:0;color:inherit}
+.icons .world{width:20px;height:20px}.extra{font-size:13px;background:#8882}
+.icons .taskChip:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.icons .before{border:0;outline:2px solid #496088}
+.icons .after{border:0;outline:2px solid #496088}
+.ghost:has(.world){width:38px}.ghost:has(.world) input{display:none}
+.taskChip[hidden]{display:none!important}
+@media(max-height:720px){
+.fits .focusbar{display:none}.fits .weekdays>div{padding-bottom:4px}
+}
+@media(max-width:740px){
+.fits header{padding-bottom:42px}.fits .bar{gap:5px}.fits .focusbar{display:none}
+.fits .dateCell{padding:1px}.fits .caltools span{font-size:11px}
+.choices svg{width:19px}.hues span{width:17px;height:17px}
+}
+.night{color-scheme:dark;background:#0e0e10}
+.night body{background:#0e0e10;color:#f5f5f6}
+.night :is(.card,dialog,.menu,.focusbar,#hint){background:#19191c;border-color:#353539;color:#f5f5f6}
+.night :is(.newcard,.note,.row,.facts,.dateCell,.previewInfo,.focusdate,.sub){border-color:#37373c}
+.night .dateCell.selected{background:#242633}
+.night :is(.kind,.facts small,.stats,.weekdays>div,.projectTitle,.previewInfo,.caltools,.note .options,.newcard,.date span,.summary,.metric,.focusdate small,.mobile,.sub small,small,.muted,.noteText.done){color:#b6b6c1}
+.night :is(.projectTitle h1,.noteText:not(.done),.tasks,.facts span,.project,.date,.activity .row span){color:#f0f0f2!important}
+.night .activity .row span[style*="#b74040"],.night .activity .row span[style*="#ad541f"],.night .lateLabel,.night .danger{color:#ff8984!important}
+.night .brand svg,.night .tools svg,.night .rail[data-live=true]::after{filter:invert(1)}
+.night nav .current{border-color:white}
+.night button:not([data-m]):hover,.night .group{background-color:#2a2a30}
+.night :is(.on,.primary):not([data-m]),.night :is(.on,.primary):not([data-m]):hover{background:#efeff1;color:#151519}
+.night .pie{color:#141416}.night .taskChip small{color:inherit}
+.night dialog :is(input:not([type=checkbox]),select){color:#eee;background:#24242a;border-color:#414146}
+.night .taskChip button:hover,.night .cover:hover{background:transparent}
+.night .circle,.night .round{border-color:#888893}
+.night .note .round:checked{background:#347b58}
+.night .globe{color:color-mix(in srgb,var(--paint) 63%,white);background:color-mix(in srgb,var(--paint) 26%,#16161a)}
+.night .taskChip button:not([data-m]):hover{background:transparent}
+.night .rail[data-live=true]:before{background:white}
+.night .card.overdue{outline-color:#fc6461}
+.night .noteText,.night .newcard{background:transparent}
+.night .crumb,.night .seq,.night .quickday{color:#bbbcc7}
+.night .tools svg{filter:none}
+.night .date .on{color:#161619}
+.night .taskChip button:hover{color:inherit}
+.night .focusdate:hover{background:transparent}
+.night .more{color:white}
+.night .rail .tile[aria-current=step],.night [data-m][aria-current=step]{outline:1px solid #aaa;outline-offset:0}
+.night .checked .round{background-color:#205138}
+.icons .taskChip,.icons .extra{width:var(--token,30px)}
+.icons .world{width:min(20px,calc(var(--token,30px) - 4px))}
+.icons .taskChip button,.icons .extra{min-width:0}
+.icons .extra{font-size:12px;padding:0}
+.night .card:hover{border-color:#74747a}
+.night .card.overdue,.night .project.overdue{outline-color:#ff6868}
+.night .focusbar .taskChip small{color:inherit}
+.night .note .round:not(:checked){background:transparent}
+.night .dateCell .number.muted{color:#878790}
+.night .taskChip button{color:inherit}
+.night .taskChip .round:not(:checked){border-color:#777}
+.night .taskChip button:not([data-m]):hover{background:transparent}

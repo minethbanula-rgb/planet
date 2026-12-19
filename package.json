@@ -1,7 +1,7 @@
 {
   "name": "planet",
   "productName": "Planet",
-  "version": "1.7.0",
+  "version": "1.9.0",
   "description": "Planet, a local project planner",
   "author": "Mineth Banula",
   "main": "main.cjs",

@@ -1,85 +1,56 @@
-; Planet Windows installer. Build on any OS with: makensis build/installer.nsi
-Unicode true
-SetCompressor /SOLID lzma
-SetCompressorDictSize 64
-RequestExecutionLevel user
-ManifestDPIAware true
-
-!define APP "Planet"
-!define VERSION "1.7.0"
-!define PUBLISHER "Mineth Banula"
-!define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Mineth.Planet"
-!define SRC "..\dist\win-unpacked"
-
-Name "${APP}"
-OutFile "..\dist\Planet-Setup-${VERSION}.exe"
-InstallDir "$LOCALAPPDATA\Programs\${APP}"
-InstallDirRegKey HKCU "Software\Mineth\Planet" "InstallDir"
-BrandingText "${APP} ${VERSION} Developer Preview"
-
-VIProductVersion "${VERSION}.0"
-VIAddVersionKey "ProductName" "${APP}"
-VIAddVersionKey "ProductVersion" "${VERSION}"
-VIAddVersionKey "FileVersion" "${VERSION}"
-VIAddVersionKey "FileDescription" "${APP} Setup"
-VIAddVersionKey "CompanyName" "${PUBLISHER}"
-VIAddVersionKey "LegalCopyright" "© 2026 ${PUBLISHER}"
-
+Unicode True
 !include "MUI2.nsh"
-!define MUI_ICON "..\planet.ico"
-!define MUI_UNICON "..\planet.ico"
+!include "x64.nsh"
+Name "Planet Developer Preview"
+OutFile "..\dist\Planet-Setup-1.9.0-x64.exe"
+RequestExecutionLevel user
+InstallDir "$LOCALAPPDATA\Programs\Planet"
+SetCompressor /SOLID lzma
+SetCompressorDictSize 32
+VIProductVersion "1.9.0.0"
+VIAddVersionKey "ProductName" "Planet"
+VIAddVersionKey "FileDescription" "Planet Developer Preview Setup"
+VIAddVersionKey "FileVersion" "1.9.0"
+VIAddVersionKey "CompanyName" "Mineth Banula"
+VIAddVersionKey "LegalCopyright" "© 2026 Mineth Banula"
+!define MUI_ICON "../planet.ico"
+!define MUI_UNICON "../planet.ico"
 !define MUI_ABORTWARNING
-!define MUI_FINISHPAGE_RUN "$INSTDIR\Planet.exe"
-!define MUI_FINISHPAGE_RUN_TEXT "Open Planet"
+!define MUI_WELCOMEPAGE_TITLE "Planet 1.9.0$\r$\nDeveloper Preview"
+!define MUI_WELCOMEPAGE_TEXT "Made by Mineth Banula.$\r$\n$\r$\nClose Planet before continuing. Existing milestones and subtasks will appear as individual tasks. Your projects stay on this computer."
 !insertmacro MUI_PAGE_WELCOME
-!insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
+!define MUI_FINISHPAGE_RUN "$INSTDIR\Planet.exe"
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
-
-Function CloseApp
-  nsExec::Exec 'taskkill /IM Planet.exe /F'
-  Sleep 500
+!define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Planet"
+Function .onInit
+ ${IfNot} ${RunningX64}
+  MessageBox MB_OK "Planet requires 64-bit Windows."
+  Abort
+ ${EndIf}
 FunctionEnd
-Function un.CloseApp
-  nsExec::Exec 'taskkill /IM Planet.exe /F'
-  Sleep 500
-FunctionEnd
-
-Section "Planet" Main
-  SectionIn RO
-  Call CloseApp
-  ; Replace the program files only. Project data lives in %APPDATA%\Mineth Planner and is never touched.
-  RMDir /r "$INSTDIR\locales"
-  RMDir /r "$INSTDIR\resources"
-  SetOutPath "$INSTDIR"
-  File /r "${SRC}\*.*"
-  WriteUninstaller "$INSTDIR\Uninstall Planet.exe"
-
-  CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\Planet.exe" "" "$INSTDIR\Planet.exe" 0
-  CreateShortcut "$DESKTOP\${APP}.lnk" "$INSTDIR\Planet.exe" "" "$INSTDIR\Planet.exe" 0
-
-  WriteRegStr HKCU "Software\Mineth\Planet" "InstallDir" "$INSTDIR"
-  WriteRegStr HKCU "${UNINSTKEY}" "DisplayName" "${APP}"
-  WriteRegStr HKCU "${UNINSTKEY}" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKCU "${UNINSTKEY}" "Publisher" "${PUBLISHER}"
-  WriteRegStr HKCU "${UNINSTKEY}" "DisplayIcon" "$INSTDIR\Planet.exe"
-  WriteRegStr HKCU "${UNINSTKEY}" "InstallLocation" "$INSTDIR"
-  WriteRegStr HKCU "${UNINSTKEY}" "UninstallString" '"$INSTDIR\Uninstall Planet.exe"'
-  WriteRegStr HKCU "${UNINSTKEY}" "QuietUninstallString" '"$INSTDIR\Uninstall Planet.exe" /S'
-  WriteRegDWORD HKCU "${UNINSTKEY}" "NoModify" 1
-  WriteRegDWORD HKCU "${UNINSTKEY}" "NoRepair" 1
-  WriteRegDWORD HKCU "${UNINSTKEY}" "EstimatedSize" 320000
+Section
+ SetOutPath "$INSTDIR"
+ File /r "..\dist\win-unpacked\*"
+ WriteUninstaller "$INSTDIR\Uninstall.exe"
+ CreateShortcut "$DESKTOP\Planet.lnk" "$INSTDIR\Planet.exe"
+ CreateShortcut "$SMPROGRAMS\Planet.lnk" "$INSTDIR\Planet.exe"
+ WriteRegStr HKCU "${KEY}" "DisplayName" "Planet (Developer Preview)"
+ WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\Planet.exe"
+ WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.9.0"
+ WriteRegStr HKCU "${KEY}" "Publisher" "Mineth Banula"
+ WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
+ WriteRegDWORD HKCU "${KEY}" "NoModify" 1
+ WriteRegDWORD HKCU "${KEY}" "NoRepair" 1
 SectionEnd
-
 Section "Uninstall"
-  Call un.CloseApp
-  Delete "$SMPROGRAMS\${APP}.lnk"
-  Delete "$DESKTOP\${APP}.lnk"
-  RMDir /r "$INSTDIR"
-  DeleteRegKey HKCU "${UNINSTKEY}"
-  DeleteRegKey HKCU "Software\Mineth\Planet"
-  ; Project data in %APPDATA%\Mineth Planner is kept on purpose.
+ Delete "$DESKTOP\Planet.lnk"
+ Delete "$SMPROGRAMS\Planet.lnk"
+ !include "files.nsh"
+ Delete "$INSTDIR\Uninstall.exe"
+ DeleteRegKey HKCU "${KEY}"
+ RMDir "$INSTDIR"
 SectionEnd

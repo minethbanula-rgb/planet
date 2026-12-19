@@ -1,19 +1,17 @@
-# Planet 1.7 — Developer Preview
+# Planet 1.9.0 Developer Preview
 
-Planet is a local project planner with numbered milestones, checklists, a monthly calendar and a timeline. A green underline marks finished milestones. A red border marks an active project with an unfinished milestone past its end date.
+Drag projects and tasks to reorder them. Switch between calendar icons and detailed task names. Choose from 10 planet icons, 20 colours and a light or dark theme.
 
-## Web
+## Upgrading on Windows
 
-Serve this folder as a static site or run `python -m http.server 8080` here and open http://localhost:8080/. On GitHub Pages, open the site's `/planet/` path.
+Close Planet. Back up the entire %APPDATA%\Mineth Planner folder before installing. Use the same Windows account. On first launch, saved milestones and their subtasks become individual tasks, retaining dates and completion status. Standalone tasks appear under Personal. Check your projects before removing the backup.
 
-## Desktop
+Web browser storage is separate. This preview is unsigned.
 
-From this folder, install the development dependencies and run `npm start`. The first installation needs internet access. The Electron app runs offline.
+## Windows x64 installer
 
-## Windows installer
+Open Actions, select a successful Windows installer run, and download the Planet-Setup artifact while signed into GitHub. Extract the ZIP before launching Planet-Setup-1.9.0.exe. The artifact includes SHA256.txt.
 
-Run `npm install`, then `npm run dist`. This packages the app with electron-builder and wraps it with NSIS (`makensis`, from the `nsis` package on Linux or the NSIS installer on Windows). The result is `dist/Planet-Setup-1.7.0.exe`: a per-user install with Start menu and desktop shortcuts, an uninstaller, and an entry in Windows Apps. The installer is unsigned, so Windows SmartScreen may warn on first run (More info → Run anyway). Installing or uninstalling never touches project data.
+## Development
 
-## Storage
-
-The web version stores changes in this browser on this origin. The Windows app keeps the existing Mineth Planner data directory for compatibility. These copies are independent. Planet does not sync to the parent LifeOS app or Supabase.
+Install Node.js 22 and NSIS. Run `npm ci` and then `npm start` for the offline desktop app. Run `npm run dist` to package the installer into dist/. To preview the static web app, run `python -m http.server 8080` and open http://localhost:8080/.

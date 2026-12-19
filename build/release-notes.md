@@ -1,9 +1,9 @@
-**Planet 1.7 — Developer Preview**
+# Planet 1.9.0 Developer Preview
 
-- Windows installer with Start menu and desktop shortcuts, plus an uninstaller (listed in Windows Apps).
-- New About page: click the Planet logo at the top left.
-- Works offline. Existing projects are kept: data stays in `%APPDATA%\Mineth Planner`, and installing or uninstalling never touches it.
+Drag projects and tasks to reorder them. Switch between calendar icons and detailed task names. Choose from 10 planet icons, 20 colours and a light or dark theme.
 
-**Install:** download `Planet-Setup-1.7.0.exe` below and run it. The installer is unsigned, so Windows may show a SmartScreen warning: click **More info → Run anyway**.
+## Upgrading on Windows
 
-This is an early build. If anything feels confusing or breaks, please DM me with what you tried and what happened.
+Close Planet. Back up the entire %APPDATA%\Mineth Planner folder before installing. Use the same Windows account. On first launch, saved milestones and their subtasks become individual tasks, retaining dates and completion status. Standalone tasks appear under Personal. Check your projects before removing the backup.
+
+Web browser storage is separate. This preview is unsigned.
