@@ -2,21 +2,21 @@ Unicode True
 !include "MUI2.nsh"
 !include "x64.nsh"
 Name "Planet Developer Preview"
-OutFile "..\dist\Planet-Setup-1.9.1-x64.exe"
+OutFile "..\dist\Planet-Setup-1.9.2-x64.exe"
 RequestExecutionLevel user
 InstallDir "$LOCALAPPDATA\Programs\Planet"
 SetCompressor /SOLID lzma
 SetCompressorDictSize 32
-VIProductVersion "1.9.1.0"
+VIProductVersion "1.9.2.0"
 VIAddVersionKey "ProductName" "Planet"
 VIAddVersionKey "FileDescription" "Planet Developer Preview Setup"
-VIAddVersionKey "FileVersion" "1.9.1"
+VIAddVersionKey "FileVersion" "1.9.2"
 VIAddVersionKey "CompanyName" "Mineth Banula"
 VIAddVersionKey "LegalCopyright" "© 2026 Mineth Banula"
 !define MUI_ICON "../planet.ico"
 !define MUI_UNICON "../planet.ico"
 !define MUI_ABORTWARNING
-!define MUI_WELCOMEPAGE_TITLE "Planet 1.9.1$\r$\nDeveloper Preview"
+!define MUI_WELCOMEPAGE_TITLE "Planet 1.9.2$\r$\nDeveloper Preview"
 !define MUI_WELCOMEPAGE_TEXT "Made by Mineth Banula.$\r$\n$\r$\nClose Planet before continuing. Existing milestones and subtasks will appear as individual tasks. Your projects stay on this computer."
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW ShowMode
 !insertmacro MUI_PAGE_WELCOME
@@ -31,7 +31,7 @@ Function ShowMode
  IfFileExists "$INSTDIR\Planet.exe" upgrade
  IfFileExists "$APPDATA\Mineth Planner\Local Storage\leveldb\CURRENT" upgrade fresh
  upgrade:
-  SendMessage $mui.WelcomePage.Title ${WM_SETTEXT} 0 "STR:Update Planet to 1.9.1"
+  SendMessage $mui.WelcomePage.Title ${WM_SETTEXT} 0 "STR:Update Planet to 1.9.2"
   SendMessage $mui.WelcomePage.Text ${WM_SETTEXT} 0 "STR:Setup will update Planet for this Windows account.$\r$\n$\r$\nYour saved projects stay on this PC. On first launch Planet will back them up before converting older milestones to tasks.$\r$\n$\r$\nOpen About to restore the backup if needed."
  fresh:
 FunctionEnd
@@ -74,7 +74,7 @@ Section
  CreateShortcut "$SMPROGRAMS\Planet.lnk" "$INSTDIR\Planet.exe"
  WriteRegStr HKCU "${KEY}" "DisplayName" "Planet (Developer Preview)"
  WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\Planet.exe"
- WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.9.1"
+ WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.9.2"
  WriteRegStr HKCU "${KEY}" "Publisher" "Mineth Banula"
  WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
  WriteRegDWORD HKCU "${KEY}" "NoModify" 1

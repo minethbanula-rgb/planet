@@ -147,7 +147,7 @@ function shift(n){if(!n){start=today-(innerWidth<740?1:5);focusDay=today}else if
 function heading(){let a=mode?start:focusDay,b=mode?a+Math.max(1,Math.round($('.track')?.clientWidth/w)||14)-1:a;return (mode?mo(a)+(mo(a)===mo(b)?'':' — '+mo(b)):fmt(a,{month:'long'}))+'<small>'+iso(a).slice(0,4)+(day(b).getUTCFullYear()!==day(a).getUTCFullYear()?' / '+iso(b).slice(2,4):'')+'</small>'}
 function render(){unhint();$('main').classList.remove('fits');
 let names=['Projects','','Calendar'],controls=page===2?'<div class=tools>'+tabs(['Month','Timeline'],mode,'change')+[-1,0,1].map(n=>btn(n?'<svg aria-label="'+(n<0?'Previous':'Next')+'" viewBox="0 0 16 16"><path d="'+(n<0?'M10 2L4 8L10 14':'M6 2L12 8L6 14')+'" stroke="currentColor" fill="none" stroke-width="1.5"/></svg>':'Today','shift('+n+')')).join('')+'</div>':tabs(['Active','Hibernating','Completed'].map((x,i)=>x+' '+projects.filter(p=>p.state===i).length),statusFilter,'filterBy')
-$('main').innerHTML='<header><div class="brand flex"><svg width="24" height="24" viewBox="0 0 24 24">'+range(6).map(n=>'<path stroke="black" transform="rotate('+n*30+' 12 12)" d="M12 0V24"/>').join('')+'</svg> Planet</div><nav>'+names.map((x,i)=>!x?'':btn(x,'go('+i+')',page===i?'current':'')).join('')+'<button onclick="aboutPlanet()">About</button></nav><div class="flex headerActions"><button class=theme title="Toggle dark mode" aria-label="Toggle dark mode" onclick="toggleDark()">'+themeMark()+'</button><button class=circle aria-label="Add" onclick="add()">+</button></div></header><div class=bar><h1>'+(page===2?heading():names[page])+'</h1>'+controls+'</div><section></section>'
+$('main').innerHTML='<header><button type="button" class="brand flex" onclick="aboutPlanet()" aria-label="About Planet" title="About Planet"><svg width="24" height="24" viewBox="0 0 24 24">'+range(6).map(n=>'<path stroke="black" transform="rotate('+n*30+' 12 12)" d="M12 0V24"/>').join('')+'</svg> Planet</button><nav>'+names.map((x,i)=>!x?'':btn(x,'go('+i+')',page===i?'current':'')).join('')+'</nav><div class="flex headerActions"><button class=theme title="Toggle dark mode" aria-label="Toggle dark mode" onclick="toggleDark()">'+themeMark()+'</button><button class=circle aria-label="Add" onclick="add()">+</button></div></header><div class=bar><h1>'+(page===2?heading():names[page])+'</h1>'+controls+'</div><section></section>'
 if(page===2)mode?timeline():month();else if(opened>=0)projectView(opened);else cards()
  if((page===2&&mode)||(!page&&opened<0)){
   const ids=page===2?active():projects.map((_,i)=>i).filter(i=>projects[i].state===statusFilter)
@@ -211,7 +211,7 @@ function events(n){
 function pick(n){focusDay=n;start=n-2;render()}
 function taskChip({i,j,m},n,mini=false){
  const p=projects[i]
- return '<div class="taskChip '+(m.done?'checked':'')+'" '+attrs(i,j)+' data-day="'+n+'" style="background-color:'+color(p,j)+'" onpointerdown="moveChip(event,'+i+','+j+','+n+')"><input class=round type=checkbox aria-label="Complete '+esc(m.name)+'" '+(m.done?'checked':'')+' onchange="finish('+i+','+j+')"><button aria-label="'+esc(p.name+' · '+m.name)+'" onclick="editM('+i+','+j+')">'+(mini?symbol(p.world):'<small>'+ordinal(j)+' · '+esc(p.name)+'</small>'+esc(m.name))+'</button></div>'
+ return '<div class="taskChip '+(m.done?'checked':'')+'" '+attrs(i,j)+' data-day="'+n+'" style="'+(mini?'--paint:'+colors[p.theme]:'background-color:'+color(p,j))+'" onpointerdown="moveChip(event,'+i+','+j+','+n+')"><input class=round type=checkbox aria-label="Complete '+esc(m.name)+'" '+(m.done?'checked':'')+' onchange="finish('+i+','+j+')"><button aria-label="'+esc(p.name+' · '+m.name)+'" onclick="editM('+i+','+j+')">'+(mini?symbol(p.world):'<small>'+ordinal(j)+' · '+esc(p.name)+'</small>'+esc(m.name))+'</button></div>'
 }
 function moveChip(e,i,j,n){
  if(e.button!==0||e.target.closest('input'))return
@@ -434,7 +434,7 @@ function aboutPlanet(){
  <div class="aboutPlanet">
    <img src="planet.svg" alt="" width="84" height="84">
    <h3>Planet</h3>
-   <div class="previewTag">Developer Preview · 1.9.1</div>
+   <div class="previewTag">Developer Preview · 1.9.2</div>
    <p>I built Planet to keep my work, creative projects and personal goals moving, one task at a time.</p>
    <strong>Made by Mineth Banula</strong>
    <div class="previewInfo">This is an early build. If anything feels confusing or breaks, please DM me with what you tried and what happened.</div>
