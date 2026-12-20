@@ -72,15 +72,85 @@ function symbol(id){
  return '<svg class="world" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+worlds[id][1]+'</svg>'
 }
 function badge(p){
- return '<span class=globe style="--paint:'+colors[p.theme]+'">'+symbol(p.world)+'</span>'
+ const inner=p.customIcon?'<span class=mask style="-webkit-mask-image:url('+p.customIcon+');mask-image:url('+p.customIcon+')"></span>':symbol(p.world)
+ return '<span class=globe style="--paint:'+colors[p.theme]+'">'+inner+'</span>'
 }
+const ICON_SIZE=128
+function hashSeed(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function makeIcon(prompt){
+ const rnd=mulberry32(hashSeed((prompt||'planet').trim().toLowerCase())),cx=ICON_SIZE/2,cy=ICON_SIZE/2
+ const c=document.createElement('canvas');c.width=c.height=ICON_SIZE
+ const ctx=c.getContext('2d');ctx.fillStyle='#000';ctx.strokeStyle='#000'
+ const style=Math.floor(rnd()*3)
+ if(style===0){
+  const n=5+Math.floor(rnd()*4),base=rnd()*Math.PI*2
+  for(let k=0;k<n;k++){
+   const ang=base+k*(Math.PI*2/n),len=ICON_SIZE*(.22+rnd()*.28),width=ICON_SIZE*(.035+rnd()*.05)
+   ctx.save();ctx.translate(cx,cy);ctx.rotate(ang);ctx.fillRect(-width/2,-len,width,len);ctx.restore()
+  }
+  ctx.beginPath();ctx.arc(cx,cy,ICON_SIZE*.06,0,7);ctx.fill()
+ }else if(style===1){
+  const cols=5,half=Math.ceil(cols/2),cell=ICON_SIZE*.8/cols,offset=(ICON_SIZE-cell*cols)/2,r=ICON_SIZE*.05
+  for(let gy=0;gy<cols;gy++)for(let gx=0;gx<half;gx++){
+   if(rnd()<.45)continue
+   const x1=offset+gx*cell,x2=offset+(cols-1-gx)*cell,y=offset+gy*cell
+   roundRect(ctx,x1,y,cell*.86,cell*.86,r);ctx.fill()
+   if(gx!==cols-1-gx){roundRect(ctx,x2,y,cell*.86,cell*.86,r);ctx.fill()}
+  }
+ }else{
+  const rings=2+Math.floor(rnd()*3)
+  for(let k=0;k<rings;k++){
+   const r=ICON_SIZE*(.14+k*.11),gapStart=rnd()*Math.PI*2,gapSize=.6+rnd()*.9
+   ctx.lineWidth=ICON_SIZE*.045;ctx.lineCap='round'
+   ctx.beginPath();ctx.arc(cx,cy,r,gapStart+gapSize,gapStart+Math.PI*2);ctx.stroke()
+  }
+  ctx.beginPath();ctx.arc(cx,cy,ICON_SIZE*.05,0,7);ctx.fill()
+ }
+ return c.toDataURL('image/png')
+}
+function monochrome(ctx){
+ const id=ctx.getImageData(0,0,ICON_SIZE,ICON_SIZE),d=id.data
+ let sum=0,n=0
+ for(let i=0;i<d.length;i+=4){if(d[i+3]<8)continue;sum+=.299*d[i]+.587*d[i+1]+.114*d[i+2];n++}
+ const threshold=n?sum/n:128
+ for(let i=0;i<d.length;i+=4){
+  const lum=.299*d[i]+.587*d[i+1]+.114*d[i+2],on=d[i+3]>=8&&lum<threshold
+  d[i]=d[i+1]=d[i+2]=0;d[i+3]=on?255:0
+ }
+ ctx.putImageData(id,0,0)
+}
+function fitSquare(img){
+ const c=document.createElement('canvas');c.width=c.height=ICON_SIZE
+ const ctx=c.getContext('2d'),s=Math.min(img.width,img.height)
+ ctx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,ICON_SIZE,ICON_SIZE)
+ monochrome(ctx)
+ return c.toDataURL('image/png')
+}
+function setIconPreview(url){
+ $('#iconPreview').innerHTML=url?'<span class=globe style="--paint:#777"><span class=mask style="-webkit-mask-image:url('+url+');mask-image:url('+url+')"></span></span>':'<span class=tiny>No custom icon yet</span>'
+ $('input[name=customIcon]').value=url||''
+ const rm=$('#removeIcon');if(rm)rm.hidden=!url
+}
+function genIcon(){setIconPreview(makeIcon($('#iconPrompt').value))}
+function uploadIcon(e){
+ const file=e.target.files[0];if(!file)return
+ const reader=new FileReader()
+ reader.onload=()=>{const img=new Image();img.onload=()=>setIconPreview(fitSquare(img));img.src=reader.result}
+ reader.readAsDataURL(file)
+}
+function clearIcon(){setIconPreview('')}
 function unused(){
  const counts=worlds.map((_,i)=>projects.filter(p=>p.world===i).length)
  return counts.indexOf(Math.min(...counts))
 }
 function picker(p){
  const id=p?.world??unused(),tone=p?.theme??nextTone()
- return '<fieldset class=choices><legend>Planet</legend>'+worlds.map(([name],i)=>'<label title="'+name+'"><input type=radio aria-label="'+name+'" name=world value="'+i+'" '+(i===id?'checked':'')+'>'+symbol(i)+'</label>').join('')+'</fieldset><fieldset class="choices hues"><legend>Colour</legend>'+colors.map((c,i)=>'<label title="'+family[i]+'"><input type=radio aria-label="'+family[i]+'" name=theme value="'+i+'" '+(i===tone?'checked':'')+'><span style="background:'+c+'"></span></label>').join('')+'</fieldset>'
+ return '<fieldset class=choices><legend>Planet</legend>'+worlds.map(([name],i)=>'<label title="'+name+'"><input type=radio aria-label="'+name+'" name=world value="'+i+'" '+(i===id?'checked':'')+'>'+symbol(i)+'</label>').join('')+'</fieldset><fieldset class="choices hues"><legend>Colour</legend>'+colors.map((c,i)=>'<label title="'+family[i]+'"><input type=radio aria-label="'+family[i]+'" name=theme value="'+i+'" '+(i===tone?'checked':'')+'><span style="background:'+c+'"></span></label>').join('')+'</fieldset>'+iconEditor(p)
+}
+function iconEditor(p){
+ return '<label>Custom icon<div class=iconRow><span id=iconPreview class=iconPreview>'+(p?.customIcon?'<span class=globe style="--paint:#777"><span class=mask style="-webkit-mask-image:url('+p.customIcon+');mask-image:url('+p.customIcon+')"></span></span>':'<span class=tiny>No custom icon yet</span>')+'</span><div class=iconActions><div class=pair><input id=iconPrompt type=text placeholder="Describe an icon" maxlength=60><button type=button onclick="genIcon()">Generate</button></div><div class=pair><button type=button onclick="document.getElementById(\'iconFile\').click()">Upload image</button><input id=iconFile type=file accept="image/*" hidden onchange="uploadIcon(event)"><button id=removeIcon type=button class=danger onclick="clearIcon()" '+(p?.customIcon?'':'hidden')+'>Remove</button></div></div></div><input type=hidden name=customIcon value="'+esc(p?.customIcon||'')+'"></label><small class=tiny>Replaces the planet icon above. Generated icons are drawn on this device from the text; nothing is sent anywhere.</small>'
 }
 function preference(k,fallback){try{return localStorage.getItem(k)??fallback}catch{return fallback}}
 function remember(k,v){try{localStorage.setItem(k,v)}catch{}}
@@ -339,7 +409,7 @@ function detail(i){page=0;opened=i;statusFilter=projects[i].state;render();$('se
 function back(){opened=-1;render()}
 function projectView(i){
  const p=projects[i]
- $('.bar').innerHTML='<div class=projectTitle>'+btn('Projects','back()','crumb')+' / '+p.type+'<div class=flex>'+'<h1>'+esc(p.name)+'</h1></div></div><div class=tools>'+(p.state?btn('Reactivate','state('+i+',0)','primary'):btn('Log progress','progress('+i+')'))+btn('•••','menu(event,'+i+')')+'</div>'
+ $('.bar').innerHTML='<div class=projectTitle>'+btn('Projects','back()','crumb')+' / '+p.type+'<div class=flex>'+badge(p)+'<h1>'+esc(p.name)+'</h1></div></div><div class=tools>'+(p.state?btn('Reactivate','state('+i+',0)','primary'):btn('Log progress','progress('+i+')'))+btn('•••','menu(event,'+i+')')+'</div>'
  $('section').innerHTML='<div class=notes><div class="pair sub"><h2>Tasks <small class=metric>'+tally(p)+' done</small></h2><small>Last activity · '+age(p)+'</small></div>'+rail(i)+p.ms.map((m,j)=>'<div class=note><span class=seq>'+ordinal(j)+'</span><input class=round type=checkbox aria-label="Complete '+esc(m.name)+'" '+(m.done?'checked':'')+' onchange="finish('+i+','+j+')"><input class="noteText '+(m.done?'done':'')+'" aria-label="Task '+(j+1)+'" maxlength=72 value="'+esc(m.name)+'" oninput="renameItem(this,'+i+','+j+')" onchange="this.value=projects['+i+'].ms['+j+'].name" onkeydown="editKey(event,this)"><button type=button aria-label="Edit task for '+esc(m.name)+'" title="Edit task" class=options onclick="editM('+i+','+j+')">'+fmt(m.a,{day:'numeric',month:'short'})+' ···</button></div>').join('')+(p.state?'':'<form class=note id=quick><button aria-label="Add task" class=plus>+</button><input class=noteText id=draft placeholder="Add a task" aria-label="New task" maxlength=72 autocomplete=off></form>')+'</div>'
  if(!p.state){
  const draft=$('#draft')
@@ -377,7 +447,7 @@ function renameItem(input,i,j){
 function modal(title,html,submit){unhint();dlg.innerHTML='<div class=pair><h2>'+esc(title)+'</h2>'+btn('×','dlg.close()','circle')+'</div>'+html;if(submit)dlg.querySelector('form').onsubmit=e=>{e.preventDefault();submit(Object.fromEntries(new FormData(e.target)))};dlg.showModal()}
 const field=(title,name,v='',type='text')=>'<label>'+title+'<input required '+(type==='text'?'maxlength=72 pattern=".*\\S.*"':'')+' name="'+name+'" type='+type+' value="'+esc(v)+'"></label>',submit=s=>'<button class=primary>'+s+'</button>',select=(title,name,arr,v)=>'<label>'+title+'<select name="'+name+'">'+arr.map(([id,s])=>'<option value="'+id+'" '+(v==id?'selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label>'
 function add(){if(!page)return opened<0?editP():projects[opened].state?editP(opened):taskForm(today,opened);taskForm(mode?today:focusDay)}
-function editP(i=-1){let p=i<0?null:projects[i];modal(p?'Edit project':'New project','<form>'+field('Project name','name',p?.name||'')+select('Type','type',['Long-term','One-time'].map(s=>[s,s]),p?.type)+picker(p)+submit('Save project')+'</form>',v=>{v.theme=Number(v.theme);v.world=Number(v.world);if(p)Object.assign(p,v);else{i=projects.push({...v,ms:[],state:0,last:null})-1}save();detail(i)})}
+function editP(i=-1){let p=i<0?null:projects[i];modal(p?'Edit project':'New project','<form>'+field('Project name','name',p?.name||'')+select('Type','type',['Long-term','One-time'].map(s=>[s,s]),p?.type)+picker(p)+submit('Save project')+'</form>',v=>{v.theme=Number(v.theme);v.world=Number(v.world);const icon=v.customIcon;delete v.customIcon;if(p){if(icon)p.customIcon=icon;else delete p.customIcon;Object.assign(p,v)}else{i=projects.push({...v,ms:[],state:0,last:null,...(icon?{customIcon:icon}:{})})-1}save();detail(i)})}
 function progress(i){projects[i].last=today;save('Progress logged')}
 function menu(e,i){e.stopPropagation();$('.menu')?.remove();let a=document.createElement('div'),r=e.currentTarget.getBoundingClientRect();a.className='menu';a.style.left=Math.min(innerWidth-183,r.right-20)+'px';a.style.top=Math.min(innerHeight-210,r.bottom)+'px';a.innerHTML=btn('Edit project','editP('+i+')')+(projects[i].state?btn('Reactivate','state('+i+',0)'):btn('Hibernate','state('+i+',1)')+btn('Complete','state('+i+',2)'))+btn('Delete','removeP('+i+')','danger');document.body.append(a)}
 document.addEventListener('click',()=>$('.menu')?.remove());document.addEventListener('keydown',e=>{if(e.key==='Escape')$('.menu')?.remove()})

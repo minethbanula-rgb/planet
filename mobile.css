@@ -286,3 +286,10 @@ header button.brand:hover,.night header button.brand:hover{background:transparen
 .icons .taskChip.before{border-left:2px solid currentColor}
 .icons .taskChip.after{border-right:2px solid currentColor}
 .ghost:has(.world){color:var(--paint);background:Canvas}
+.globe .mask{width:100%;height:100%;background:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
+.iconRow{display:flex;gap:14px;align-items:flex-start;margin-top:4px}
+.iconPreview{width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center}
+.iconPreview .globe{width:100%;height:100%}
+.iconActions{display:grid;gap:9px;flex:1;min-width:0}
+.iconActions .pair{gap:8px}
+.iconActions input[type=text]{flex:1;min-width:0}
